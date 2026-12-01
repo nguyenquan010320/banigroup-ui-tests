@@ -31,6 +31,7 @@ Các mặc định còn lại khớp bản local đang duyệt. Khi cấu hình 
 npm run test:ui -- --grep-invert '@isolated'   # Chỉ đọc website và so ảnh đã duyệt
 npm run test:ui -- --grep '@isolated'         # Laravel và SQLite riêng
 npm run test:ui -- --grep '@visual'           # Riêng mốc hero trang chủ
+npm run test:ui -- --grep '@interaction'      # Hover, Tab và thao tác chạm
 npm run test:ui -- --project=mobile-390
 ```
 
@@ -59,3 +60,4 @@ Danh sách lập từ `php artisan route:list --except-vendor`, menu và các n�
 - Ảnh tự động chỉ dùng mốc đã xác minh trong [danh mục ảnh chuẩn](tests/visual/baselines/README.md). Các ảnh chụp toàn trang hiện tại là ảnh chờ duyệt. Sau khi duyệt, thêm riêng ảnh và điều kiện dữ liệu tương ứng. Các khung Maps và Facebook dùng phản hồi trống trong ảnh tự động để loại biến động bên thứ ba. Bài kiểm thử xác nhận khung, URL nhúng và đích liên kết trực tiếp.
 - Đọc [báo cáo lần đầu](bao-cao-lan-dau.md) để xem lỗi đã tái hiện, sai khác hình ảnh và ca bỏ qua.
 - Đọc [báo cáo chạy lại](bao-cao-chay-lai.md) để xem căn cứ gộp hai ca Giới thiệu và kết quả mới.
+- Đọc [báo cáo hover và focus](bao-cao-hover.md) để xem số đo, ảnh trước/sau và các ca bổ sung.

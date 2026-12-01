@@ -44,8 +44,9 @@ async function stop(child: ChildProcess): Promise<void> {
     await stopped;
 }
 
-export const test = base.extend<{}, { laravel: LaravelFixture }>({
-    laravel: [async ({}, use) => {
+export const test = base.extend<{}, { laravel: LaravelFixture; cataloguePages: boolean }>({
+    cataloguePages: [false, { scope: 'worker', option: true }],
+    laravel: [async ({ cataloguePages }, use) => {
         const website = resolve(process.env.BANI_APP_DIR ?? '../bani-codex');
         const php = process.env.PHP_BIN ?? (process.platform === 'win32' ? 'E:/xampp/php/php.exe' : 'php');
         const run = (await mkdtemp(join(tmpdir(), 'bani-ui-laravel-'))).replaceAll('\\', '/');
@@ -65,6 +66,7 @@ export const test = base.extend<{}, { laravel: LaravelFixture }>({
                 BANI_UI_APP_DIR: website,
                 BANI_UI_FIXTURE_DIR: run,
                 BANI_UI_TOKEN: token,
+                BANI_UI_CATALOGUE_PAGES: cataloguePages ? '1' : '0',
                 APP_ENV: 'local',
                 APP_URL: origin,
                 ASSET_URL: '',

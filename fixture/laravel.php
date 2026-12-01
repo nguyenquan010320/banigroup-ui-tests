@@ -84,6 +84,15 @@ if ($cli && ($argv[1] ?? null) === 'init') {
         'name' => 'Tấm bê tông khí chưng áp', 'slug' => 'minh-hoa-tam-be-tong-khi',
         'status' => 'published', 'published_at' => now(),
     ]);
+    if (getenv('BANI_UI_CATALOGUE_PAGES') === '1') {
+        $pagination = ProductCategory::create(['name' => 'Nhóm kiểm thử phân trang', 'slug' => 'phan-trang-kiem-thu']);
+        for ($index = 1; $index <= 13; $index++) {
+            $pagination->products()->create([
+                'name' => 'Sản phẩm kiểm thử '.$index, 'slug' => 'kiem-thu-phan-trang-'.$index,
+                'status' => 'published', 'published_at' => now(),
+            ]);
+        }
+    }
     BusinessArea::create(['name' => 'Nội thất', 'slug' => 'noi-that', 'status' => 'published']);
     BusinessArea::create(['name' => 'Lĩnh vực ẩn kiểm thử', 'slug' => 'linh-vuc-an', 'status' => 'hidden']);
     MemberCompany::create(['name' => 'Thành viên công khai kiểm thử', 'website_url' => 'https://member.example.test', 'is_visible' => true]);
