@@ -208,6 +208,36 @@ test('Focus bằng bàn phím và màu lỗi giữ được khi hover @interacti
     if (!mobile) await checkHoverGold(submit, 'Gửi liên hệ sau lỗi nhập');
 });
 
+test('Về đầu trang xuất hiện phía trên Facebook khi cuộn', async ({ page, context }, info) => {
+    await protectRequests(context);
+    await visit(page, '/');
+    const top = page.locator('[data-back-to-top]');
+    await expect(top).toBeHidden();
+
+    await page.evaluate(() => window.scrollTo(0, 750));
+    await expect(top).toBeVisible();
+    const facebook = page.locator('[data-contact-dock]').getByRole('link', { name: 'Xem fanpage Facebook' });
+    await expect(facebook).toBeVisible();
+    const buttonBox = (await top.boundingBox())!;
+    const facebookBox = (await facebook.boundingBox())!;
+    expect(buttonBox.x).toBe(facebookBox.x);
+    expect(buttonBox.y + buttonBox.height).toBeLessThan(facebookBox.y);
+    expect(buttonBox.width).toBeGreaterThanOrEqual(44);
+    expect(buttonBox.height).toBeGreaterThanOrEqual(44);
+
+    if (info.project.name === 'mobile-390') {
+        await top.tap();
+    } else {
+        await top.focus();
+        await page.keyboard.press('Enter');
+    }
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(top).toBeHidden();
+    await expect(page.locator('.site-header .brand-mark')).toBeFocused();
+    await expect(page.locator('[data-page-loader]')).toBeHidden();
+    await expect(page).toHaveURL(/\/$/);
+});
+
 test('Icon Facebook, Zalo và Messenger @interaction @isolated', async ({ page, context, laravel }, info) => {
     await protectRequests(context);
     const mobile = info.project.name === 'mobile-390';

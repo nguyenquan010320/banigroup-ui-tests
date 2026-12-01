@@ -97,7 +97,7 @@ export async function noDockOverSubmit(button: Locator): Promise<void> {
     await expect.poll(() => button.evaluate(element => {
         const b = element.getBoundingClientRect();
         const front = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
-        const icons = [...document.querySelectorAll('[data-contact-dock] .contact-dock__icon')];
+        const icons = [...document.querySelectorAll('[data-floating-controls] :is(.contact-dock__icon, .contact-dock__top:not([hidden]))')];
         return element.contains(front) && icons.every(icon => {
             if (getComputedStyle(icon).visibility !== 'visible') return true;
             const a = icon.getBoundingClientRect();
