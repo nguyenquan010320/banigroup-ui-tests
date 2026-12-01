@@ -49,9 +49,13 @@ test('Menu, nút vàng và liên kết trên nền sáng và tối @interaction'
     await visit(page, '/');
     const header = page.locator('.site-header');
     const headerQuote = header.locator('.btn--gold');
+    const slogan = 'KIẾN TẠO KHÔNG GIAN NÂNG TẦM GIÁ TRỊ';
+    await expect(header.locator('.brand-slogan')).toHaveText(slogan);
+    await expect(page.locator('.company-footer .brand-slogan')).toHaveText(slogan);
     const mobile = info.project.name === 'mobile-390';
     expect(await page.evaluate(() => matchMedia('(hover: hover)').matches)).toBe(!mobile);
     if (mobile) {
+        await expect(headerQuote).toBeHidden();
         const heroLink = page.locator('.home-hero .home-arrow');
         const before = await paint(heroLink);
         await heroLink.tap();
@@ -63,8 +67,9 @@ test('Menu, nút vàng và liên kết trên nền sáng và tối @interaction'
         const menu = header.getByRole('navigation', { name: 'Điều hướng di động' });
         expect((await paint(menu.locator('[aria-current]'))).color).toBe(gold);
         await tapPath(page, menu.getByRole('link', { name: 'Giới thiệu', exact: true }), '/gioi-thieu');
-        expect((await paint(headerQuote)).background).toBe(gold);
-        await tapPath(page, headerQuote, '/lien-he');
+        await expect(headerQuote).toBeHidden();
+        await tapPath(page, header.locator('.brand-mark'), '/');
+        await tapPath(page, page.locator('.home-hero .btn--gold'), '/lien-he');
         await expect(page.locator('#inquiry-form')).toBeVisible();
         expect((await paint(page.locator('#inquiry-form button[type="submit"]'))).background).toBe(gold);
         return;
@@ -242,9 +247,14 @@ test('Icon Facebook, Zalo và Messenger @interaction @isolated', async ({ page, 
             expect(hovered.border).toBe(green);
             expect(hovered.borderStyle).toBe('solid');
             expect(hovered.background).not.toBe(transparent);
-            await page.mouse.move(1, 120);
+        }
+    }
+    if (!mobile) {
+        // Tab can scroll the page and reposition the dock, so finish pointer checks first.
+        await page.mouse.move(1, 120);
+        for (const icon of await channels.all()) {
             await expectKeyboardRing(page, icon, green);
-            expect((await paint(icon)).border).toBe(hovered.border);
+            expect((await paint(icon)).border).toBe(green);
         }
     }
 });
