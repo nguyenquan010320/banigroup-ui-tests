@@ -93,6 +93,36 @@ test('Menu công khai: mở Giới thiệu và quay về Trang chủ', async ({ 
     await clickToPath(page, menu.getByRole('link', { name: 'Trang chủ', exact: true }), '/');
 });
 
+test('Trang chủ: khối Bani Group giữa banner và sản phẩm, bấm Xem thêm', async ({ page }, info) => {
+    await visit(page, '/');
+    const about = page.getByRole('region', { name: 'Bani Group', exact: true });
+    await expect(about.getByRole('heading', { level: 2, name: 'Bani Group', exact: true })).toBeVisible();
+    await expect(about.getByText('Về chúng tôi', { exact: true })).toBeVisible();
+    await expect(page.locator('main > .home-hero + section + #san-pham')).toBeVisible();
+    expect(await about.evaluate(section => [
+        section.previousElementSibling?.getAttribute('aria-labelledby'),
+        section.nextElementSibling?.getAttribute('aria-labelledby'),
+    ])).toEqual(['home-title', 'home-products-title']);
+
+    const link = about.getByRole('link', { name: 'Xem thêm', exact: true });
+    const image = about.getByRole('img', { name: /Logo Bani Group/i });
+    if (await image.count()) {
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+        const [action, logo] = await Promise.all([link.boundingBox(), image.boundingBox()]);
+        expect(action).not.toBeNull();
+        expect(logo).not.toBeNull();
+        if (info.project.name === 'mobile-390') {
+            expect(logo!.y).toBeGreaterThan(action!.y + action!.height);
+        } else {
+            expect(logo!.x).toBeGreaterThan(action!.x + action!.width);
+        }
+    }
+    await noHorizontalOverflow(page);
+    await clickToPath(page, link, '/gioi-thieu');
+    await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(aboutTitle);
+});
+
 async function openProduct(page: Page, name: RegExp): Promise<string> {
     const card = page.locator('.product-card').filter({ has: page.getByRole('heading', { name }) }).first();
     const title = await card.getByRole('heading').innerText();
