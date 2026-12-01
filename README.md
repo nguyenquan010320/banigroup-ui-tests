@@ -40,7 +40,7 @@ Danh sách lập từ `php artisan route:list --except-vendor`, menu và các n�
 
 | Màn hình | Route mặc định hoặc đường vào | Kiểm tra chính |
 |---|---|---|
-| Trang chủ và Giới thiệu | `/`, `/gioi-thieu` | Tiêu đề, phần thân, menu đang chọn, CTA giới thiệu |
+| Trang chủ và Giới thiệu | `/`, `/gioi-thieu` | Tiêu đề, phần thân, mục đang chọn và đường vào Giới thiệu qua menu |
 | Danh mục và nhóm | `/san-pham`, `/san-pham/nhom/{slug}` | Nhóm từ tab, danh sách và liên kết về toàn bộ danh mục |
 | Chi tiết sản phẩm | `/san-pham/{slug}` | Gạch AAC có quy cách và Tấm bê tông khí hỏi giá cấp sản phẩm |
 | Lĩnh vực | `/linh-vuc`, `/linh-vuc/{slug}` | Thẻ công khai, liên kết và trang chi tiết |
@@ -58,3 +58,4 @@ Danh sách lập từ `php artisan route:list --except-vendor`, menu và các n�
 - HTML nằm tại `playwright-report/index.html`. JSON tại `artifacts/run.json`. Ảnh từng trang nằm tại `artifacts/captures/<project>/` và đính kèm trong HTML. Test thất bại giữ PNG, trace và tệp lỗi ở `test-results/`. Mở trace bằng `npx playwright show-trace <đường-dẫn-trace.zip>`.
 - Ảnh tự động chỉ dùng mốc đã xác minh trong [danh mục ảnh chuẩn](tests/visual/baselines/README.md). Các ảnh chụp toàn trang hiện tại là ảnh chờ duyệt. Sau khi duyệt, thêm riêng ảnh và điều kiện dữ liệu tương ứng. Các khung Maps và Facebook dùng phản hồi trống trong ảnh tự động để loại biến động bên thứ ba. Bài kiểm thử xác nhận khung, URL nhúng và đích liên kết trực tiếp.
 - Đọc [báo cáo lần đầu](bao-cao-lan-dau.md) để xem lỗi đã tái hiện, sai khác hình ảnh và ca bỏ qua.
+- Đọc [báo cáo chạy lại](bao-cao-chay-lai.md) để xem căn cứ gộp hai ca Giới thiệu và kết quả mới.

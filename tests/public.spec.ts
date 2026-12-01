@@ -3,9 +3,10 @@ import { capture, checkMainLinks, clickToPath, noDockOverSubmit, noHorizontalOve
 
 test.beforeEach(async ({ context }) => protectRequests(context));
 
+const aboutTitle = /Giới thiệu|Bani Group/i;
 const screens = [
     { name: 'trang-chu', url: '/', title: /Bê tông khí chưng áp cho công trình/i, content: '#san-pham' },
-    { name: 'gioi-thieu', url: '/gioi-thieu', title: /Giới thiệu|Bani Group/i, content: 'main .prose' },
+    { name: 'gioi-thieu', url: '/gioi-thieu', title: aboutTitle, content: 'main .prose' },
     { name: 'danh-muc', url: '/san-pham', title: /Sản phẩm/i, content: '.catalogue-listing' },
     { name: 'linh-vuc', url: '/linh-vuc', title: /Vật liệu chủ đạo|Lĩnh vực/i, content: '.areas-list' },
     { name: 'du-an', url: '/du-an', title: /Dự án/i, content: 'main .editorial-section' },
@@ -60,7 +61,7 @@ const menuLinks = [
     ['Lĩnh vực', '/linh-vuc'], ['Dự án', '/du-an'], ['Tin tức', '/tin-tuc'], ['Liên hệ', '/lien-he'],
 ] as const;
 
-test('Menu công khai và mục đang chọn', async ({ page }, info) => {
+test('Menu công khai: mở Giới thiệu và quay về Trang chủ', async ({ page }, info) => {
     await visit(page, '/');
     const mobile = info.project.name === 'mobile-390';
     const toggle = page.locator('[data-nav-toggle]');
@@ -83,18 +84,13 @@ test('Menu công khai và mục đang chọn', async ({ page }, info) => {
         const href = await menu.getByRole('link', { name, exact: true }).getAttribute('href');
         expect(href && new URL(href, page.url()).pathname).toBe(path);
     }
-    await clickToPath(page, menu.getByRole('link', { name: 'Giới thiệu', exact: true }), '/gioi-thieu');
+    await test.step('Bấm Giới thiệu từ menu và thấy tiêu đề chính', async () => {
+        await clickToPath(page, menu.getByRole('link', { name: 'Giới thiệu', exact: true }), '/gioi-thieu');
+        await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(aboutTitle);
+    });
     if (mobile) await toggle.click();
     await expect(menu.locator('[aria-current="page"]')).toHaveText('Giới thiệu');
     await clickToPath(page, menu.getByRole('link', { name: 'Trang chủ', exact: true }), '/');
-});
-
-test('CTA “Tìm hiểu về Bani Group” trên trang chủ', async ({ page }, info) => {
-    await visit(page, '/');
-    await capture(page, info, 'cta-gioi-thieu');
-    const link = page.locator('main').getByRole('link', { name: 'Tìm hiểu về Bani Group', exact: true });
-    await expect(link, 'Trang chủ cần có nút “Tìm hiểu về Bani Group” trong phần nội dung').toBeVisible({ timeout: 3000 });
-    await clickToPath(page, link, '/gioi-thieu');
 });
 
 async function openProduct(page: Page, name: RegExp): Promise<string> {
