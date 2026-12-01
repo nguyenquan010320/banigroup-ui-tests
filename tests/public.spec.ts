@@ -150,6 +150,7 @@ test('Chi tiết Gạch AAC, chọn quy cách và mở đúng báo giá', async 
     const variant = (await option.getAttribute('value'))!;
     const product = await page.locator('#product-quote input[name="product_id"]').inputValue();
     await picker.selectOption(variant);
+    await expect(page.locator('[data-page-loader]')).toBeHidden();
     await page.getByRole('button', { name: 'Nhận báo giá quy cách đã chọn' }).click();
     await expect(page).toHaveURL(/\/bao-gia\?/);
     const url = new URL(page.url());

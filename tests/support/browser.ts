@@ -40,6 +40,7 @@ export async function noHorizontalOverflow(page: Page): Promise<void> {
 }
 
 export async function readyForPicture(page: Page): Promise<void> {
+    await expect(page.locator('[data-page-loader]')).toBeHidden();
     await page.evaluate(async () => {
         await document.fonts.ready;
         for (const image of document.images) image.loading = 'eager';

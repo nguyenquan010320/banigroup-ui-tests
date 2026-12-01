@@ -30,6 +30,7 @@ test('Liên hệ: giữ lĩnh vực & ghi chú sau 422, gửi lại, xác nhận
         submit.click(),
     ]);
     expect(invalid.status()).toBe(422);
+    await expect(page.locator('[data-page-loader]')).toBeHidden();
     await expect(form.locator('#error-contact')).toBeVisible();
     await expect(form.locator('#field-name')).toHaveValue(name);
     await expect(form.locator('#field-message')).toHaveValue(note);
@@ -104,6 +105,7 @@ test('Liên hệ: lỗi lưu 503 giữ thông tin và không tạo yêu cầu @i
         form.getByRole('button', { name: 'Gửi liên hệ' }).click(),
     ]);
     expect(result.status()).toBe(503);
+    await expect(page.locator('[data-page-loader]')).toBeHidden();
     await expect(page.getByRole('heading', { name: 'Gửi yêu cầu gặp gián đoạn' })).toBeVisible();
     await expect(form.locator('#field-contact')).toHaveValue('loi-luu@example.test');
     await expect(form.locator('#field-message')).toHaveValue('Ghi chú khi lưu gián đoạn.');
@@ -122,4 +124,15 @@ test('Thành viên công khai và ba URL liên hệ khác nhau @isolated', async
     await expect(members.getByText('Bố cục minh họa')).toHaveCount(0);
     await capture(page, info, 'thanh-vien-kich-hoat-fanpage-fixture');
     await assertFooterAndChannels(page, 'local', fixtureChannels);
+    await context.route(fixtureChannels.facebook, route => route.fulfill({
+        contentType: 'text/html',
+        body: '<title>Fanpage kiểm thử</title>',
+    }));
+    const [fanpage] = await Promise.all([
+        page.waitForEvent('popup'),
+        page.locator('[data-contact-dock] a[href="' + fixtureChannels.facebook + '"]').click(),
+    ]);
+    await expect(fanpage).toHaveURL(fixtureChannels.facebook);
+    await expect(page.locator('[data-page-loader]')).toBeHidden();
+    await fanpage.close();
 });
