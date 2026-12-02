@@ -5,7 +5,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { test as base } from '@playwright/test';
 
@@ -51,6 +51,7 @@ export const test = base.extend<{}, { laravel: LaravelFixture; cataloguePages: b
         const php = process.env.PHP_BIN ?? (process.platform === 'win32' ? 'E:/xampp/php/php.exe' : 'php');
         const run = (await mkdtemp(join(tmpdir(), 'bani-ui-laravel-'))).replaceAll('\\', '/');
         let child: ChildProcess | undefined;
+        let smtp: { port: number; close(): Promise<void> } | undefined;
 
         try {
             const port = await freePort();
@@ -61,6 +62,11 @@ export const test = base.extend<{}, { laravel: LaravelFixture; cataloguePages: b
                 ...['app/private', 'framework/cache/data', 'framework/sessions', 'framework/views', 'logs']
                     .map(directory => mkdir(run + '/storage/' + directory, { recursive: true })),
             ]);
+            if (process.env.BANI_UI_TEST_SMTP === '1') {
+                const moduleUrl = pathToFileURL(join(website, 'tests/Support/smtp.mjs')).href;
+                const { startTestSmtp } = await import(moduleUrl);
+                smtp = await startTestSmtp('sales@example.test', process.env.BANI_TEST_SMTP_REPORT);
+            }
             const env: NodeJS.ProcessEnv = {
                 ...process.env,
                 BANI_UI_APP_DIR: website,
@@ -91,7 +97,15 @@ export const test = base.extend<{}, { laravel: LaravelFixture; cataloguePages: b
                 VIEW_COMPILED_PATH: run + '/storage/framework/views',
                 FILESYSTEM_DISK: 'local',
                 QUEUE_CONNECTION: 'sync',
-                MAIL_MAILER: 'array',
+                MAIL_MAILER: smtp ? 'smtp' : 'array',
+                BANI_UI_SMTP_PORT: smtp ? String(smtp.port) : '',
+                MAIL_SCHEME: 'smtp',
+                MAIL_HOST: '127.0.0.1',
+                MAIL_PORT: smtp ? String(smtp.port) : '',
+                MAIL_URL: '(null)',
+                MAIL_USERNAME: '',
+                MAIL_PASSWORD: '',
+                MAIL_FROM_ADDRESS: 'sales@example.test',
                 LOG_CHANNEL: 'single',
                 BCRYPT_ROUNDS: '4',
                 BANI_FACEBOOK_URL: fixtureChannels.facebook,
@@ -135,6 +149,7 @@ export const test = base.extend<{}, { laravel: LaravelFixture; cataloguePages: b
             });
         } finally {
             if (child) await stop(child);
+            if (smtp) await smtp.close();
             await rm(run, { recursive: true, force: true, maxRetries: 4, retryDelay: 100 });
         }
     }, { scope: 'worker', timeout: 30_000 }],
