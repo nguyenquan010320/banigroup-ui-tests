@@ -59,8 +59,13 @@ try {
     exit(1);
 }
 
+$smtpPort = (int) getenv('BANI_UI_SMTP_PORT');
+$mailerIsIsolated = $smtpPort > 0
+    ? config('mail.default') === 'smtp' && config('mail.mailers.smtp.host') === '127.0.0.1'
+        && (int) config('mail.mailers.smtp.port') === $smtpPort && config('mail.mailers.smtp.url') === null
+    : config('mail.default') === 'array';
 if (config('database.default') !== 'sqlite' || config('database.connections.sqlite.database') !== $database
-    || config('database.connections.sqlite.url') || config('mail.default') !== 'array'
+    || config('database.connections.sqlite.url') || ! $mailerIsIsolated
     || DB::connection()->getDriverName() !== 'sqlite' || DB::connection()->getDatabaseName() !== $database) {
     throw new RuntimeException('Fixture stopped because its isolated SQLite connection or mailer is incorrect.');
 }

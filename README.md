@@ -27,6 +27,13 @@ npm run test:ui
 
 Các mặc định còn lại khớp bản local đang duyệt. Khi cấu hình website đổi, dùng `EXPECTED_FACEBOOK_URL`, `EXPECTED_ZALO_URL`, `EXPECTED_MESSENGER_URL` để xác nhận URL chính xác. `EXPECTED_MAPS_URL` đổi đích Maps và `EXPECT_MAPS_EMBED=0` kiểm tra trạng thái chỉ có địa chỉ kèm liên kết. `MEMBER_STATE` nhận `demo`, `published` hoặc `hidden`. `PUBLIC_MODE=production` kiểm tra quy tắc ẩn các kênh thiếu URL và mặc định kỳ vọng ẩn dải thành viên. Các biến này áp dụng theo môi trường của website đang kiểm tra. Dữ liệu kiểm thử trong SQLite luôn dùng URL giả định đã khai báo trong bộ test.
 
+Để các ca ghi dùng SMTP thử qua loopback, đặt `BANI_UI_TEST_SMTP=1` và dùng checkout Laravel có `tests/Support/smtp.mjs`. Mỗi worker mở một hộp thư chỉ nhận `sales@example.test`. Có thể đặt `BANI_TEST_SMTP_REPORT` thành đường dẫn tệp `.jsonl` để ghi mã yêu cầu và mã phản hồi SMTP.
+
+```powershell
+$env:BANI_UI_TEST_SMTP = '1'
+npm run test:ui
+```
+
 ```powershell
 npm run test:ui -- --grep-invert '@isolated'   # Chỉ đọc website và so ảnh đã duyệt
 npm run test:ui -- --grep '@isolated'         # Laravel và SQLite riêng
@@ -55,7 +62,7 @@ Danh sách lập từ `php artisan route:list --except-vendor`, menu và các n�
 ## Dữ liệu và báo cáo
 
 - Ca công khai chỉ dùng GET hoặc HEAD. Bộ chặn của trình duyệt chặn mọi phương thức ghi dữ liệu vào `BASE_URL`.
-- Ca `@isolated` khởi động PHP ở một cổng loopback trống. Mỗi worker tạo SQLite và thư mục storage tạm, nạp migration và dữ liệu giả ở đó. Laravel fixture đọc cấu hình riêng, kiểm tra đường dẫn và driver trước khi chạy migration, dùng mailer `array`, rồi dọn instance và SQLite khi xong. Chỉ fixture nhận POST gửi form hoặc đăng nhập.
+- Ca `@isolated` khởi động PHP ở một cổng loopback trống. Mỗi worker tạo SQLite và thư mục storage tạm, nạp migration và dữ liệu giả ở đó. Laravel fixture đọc cấu hình riêng, kiểm tra đường dẫn, driver và mailer trước khi chạy migration, rồi dọn instance và SQLite khi xong. Mailer mặc định là `array` và có thể bật SMTP thử như trên. Chỉ fixture nhận POST gửi form hoặc đăng nhập.
 - HTML nằm tại `playwright-report/index.html`. JSON tại `artifacts/run.json`. Ảnh từng trang nằm tại `artifacts/captures/<project>/` và đính kèm trong HTML. Test thất bại giữ PNG, trace và tệp lỗi ở `test-results/`. Mở trace bằng `npx playwright show-trace <đường-dẫn-trace.zip>`.
 - Ảnh tự động chỉ dùng mốc đã xác minh trong [danh mục ảnh chuẩn](tests/visual/baselines/README.md). Các ảnh chụp toàn trang hiện tại là ảnh chờ duyệt. Sau khi duyệt, thêm riêng ảnh và điều kiện dữ liệu tương ứng. Các khung Maps và Facebook dùng phản hồi trống trong ảnh tự động để loại biến động bên thứ ba. Bài kiểm thử xác nhận khung, URL nhúng và đích liên kết trực tiếp.
 - Đọc [báo cáo lần đầu](bao-cao-lan-dau.md) để xem lỗi đã tái hiện, sai khác hình ảnh và ca bỏ qua.

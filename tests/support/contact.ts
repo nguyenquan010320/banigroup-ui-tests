@@ -24,12 +24,20 @@ export async function assertFooterAndChannels(
     await expect(map).toHaveAttribute('href', maps.url ?? defaultMaps);
     const mapGroup = map.locator('..');
     const mapFrame = mapGroup.locator('iframe');
+    const showMap = mapGroup.getByRole('button', { name: 'Xem bản đồ' });
+    await expect(mapFrame).toHaveCount(0);
+    await expect(mapGroup.getByText(/85 Âu Cơ/)).toBeVisible();
     if (maps.embed === false) {
-        await expect(mapFrame).toHaveCount(0);
-        await expect(mapGroup.getByText(/85 Âu Cơ/)).toBeVisible();
+        await expect(showMap).toHaveCount(0);
     } else {
+        await expect(showMap).toHaveAttribute('aria-expanded', 'false');
+        await showMap.click();
         await expect(mapFrame).toBeVisible();
         await expect(mapFrame).toHaveAttribute('src', /^https:\/\/www\.google\.com\/maps\/embed\?/);
+        const hideMap = mapGroup.getByRole('button', { name: 'Ẩn bản đồ' });
+        await expect(hideMap).toHaveAttribute('aria-expanded', 'true');
+        await hideMap.click();
+        await expect(mapFrame).toBeHidden();
     }
 
     const fanpage = footer.getByRole('region', { name: 'Fanpage Facebook' });
