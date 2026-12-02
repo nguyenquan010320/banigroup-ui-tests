@@ -49,32 +49,28 @@ test('Logo loading khi vào, tải lại, chuyển sang Giới thiệu và quay 
     });
     const loader = page.locator(loaderSelector);
     try {
-        const mapStarted = page.waitForRequest(request => isMap(new URL(request.url())), { timeout: 10_000 });
         await page.goto('/', { waitUntil: 'commit' });
         await expect(loader).toHaveAttribute('data-loading', 'arrival');
         await expect(loader).toHaveCSS('background-color', 'rgb(255, 255, 255)');
         await expect(loader).toHaveCSS('opacity', '1');
         const logo = loader.locator('img');
-        await expect(logo).toHaveAttribute('src', /\/brand\/bani-group\.jpg$/);
+        await expect(logo).toHaveAttribute('src', /\/brand\/bani-group\.webp$/);
         await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-        await page.locator('iframe[title*="Google Maps"]').evaluate(frame => {
-            const eagerFrame = frame.cloneNode(true) as HTMLIFrameElement;
-            eagerFrame.loading = 'eager';
-            frame.replaceWith(eagerFrame);
-        });
-        await mapStarted;
         appReady.release();
         await expect(loader).toBeHidden();
-        expect(await page.evaluate(() => document.readyState)).toBe('interactive');
+        await expect(page.locator('#footer-map iframe')).toHaveCount(0);
+        const mapStarted = page.waitForRequest(request => isMap(new URL(request.url())), { timeout: 10_000 });
+        await page.getByRole('button', { name: 'Xem bản đồ' }).click();
+        await mapStarted;
+        await expect(loader).toBeHidden();
         mapResponse.release();
-        await page.waitForLoadState('load');
-        expect(states).toEqual(['arrival:/', 'idle:/']);
+        await expect(page.locator('#footer-map iframe')).toBeVisible();
+        await expect.poll(() => [...states]).toEqual(['arrival:/', 'idle:/']);
 
         states.length = 0;
         await page.reload({ waitUntil: 'domcontentloaded' });
         await expect(loader).toBeHidden();
-        expect(states.filter(state => state === 'arrival:/')).toHaveLength(1);
-        expect(states.filter(state => state === 'idle:/')).toHaveLength(1);
+        await expect.poll(() => [...states]).toEqual(['arrival:/', 'idle:/']);
 
         states.length = 0;
         const outgoing = page.waitForEvent('console', message => message.text() === 'bani-test-loader:departure:/');
@@ -86,7 +82,7 @@ test('Logo loading khi vào, tải lại, chuyển sang Giới thiệu và quay 
         await expect(page).toHaveURL(/\/gioi-thieu$/);
         await expect(loader).toBeHidden();
         await expect(page.locator('main h1')).toBeVisible();
-        expect(states).toEqual(['departure:/', 'arrival:/gioi-thieu', 'idle:/gioi-thieu']);
+        await expect.poll(() => [...states]).toEqual(['departure:/', 'arrival:/gioi-thieu', 'idle:/gioi-thieu']);
 
         await page.goBack({ waitUntil: 'domcontentloaded' });
         await expect(loader).toBeHidden();
