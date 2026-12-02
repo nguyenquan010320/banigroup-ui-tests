@@ -132,6 +132,9 @@ test.describe('Khi JavaScript bị tắt', () => {
         await visit(page, '/');
         await expect(page.locator(loaderSelector)).toBeHidden();
         await expect(page.locator('main h1')).toBeVisible();
+        await expect(page.locator('[data-map-toggle]')).toBeHidden();
+        await expect(page.locator('#footer-map iframe')).toHaveCount(0);
+        await expect(page.getByRole('link', { name: 'Mở trong Google Maps' })).toHaveAttribute('href', /^https:\/\/maps.app.goo.gl\//);
         await page.getByRole('region', { name: 'Bani Group', exact: true })
             .getByRole('link', { name: 'Xem thêm', exact: true }).click();
         await expect(page).toHaveURL(/\/gioi-thieu$/);

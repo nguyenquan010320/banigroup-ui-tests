@@ -67,6 +67,10 @@ export function expectReadable(state: Awaited<ReturnType<typeof paint>>, name: s
 
 export async function hoverPaint(target: Locator) {
     await target.scrollIntoViewIfNeeded();
+    await target.evaluate(async element => {
+        element.getBoundingClientRect();
+        await document.fonts.ready;
+    });
     const before = await paint(target);
     await target.hover();
     await target.evaluate(async element => {
